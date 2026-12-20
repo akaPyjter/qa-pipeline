@@ -1,0 +1,20 @@
+<div class="product-form">
+  <input type="text" placeholder="Name" [(ngModel)]="newName" data-testid="product-name" />
+  <input type="number" placeholder="Price" [(ngModel)]="newPrice" data-testid="product-price" />
+  <button type="button" (click)="addProduct()" data-testid="add-product">Add product</button>
+  <button type="button" (click)="removeProduct()" [disabled]="!selectedId" data-testid="remove-product">
+    Remove product
+  </button>
+</div>
+
+<p class="error" *ngIf="error" data-testid="error">{{ error }}</p>
+
+<ul class="product-list">
+  <li
+    *ngFor="let product of products"
+    [class.selected]="product.id === selectedId"
+    (click)="selectedId = product.id"
+    data-testid="product-item">
+    {{ product.name }} - {{ product.price | number: '1.2-2' }}
+  </li>
+</ul>
