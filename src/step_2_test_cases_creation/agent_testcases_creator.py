@@ -6,11 +6,12 @@ No I/O or model construction at import time; the orchestration lives in step_2_m
 from pathlib import Path
 
 from langchain.agents import create_agent
-from langchain.agents.structured_output import StructuredOutputError, ToolStrategy
+from langchain.agents.structured_output import StructuredOutputError
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
 from langgraph.errors import GraphRecursionError
 
+from qa_common.llm import make_response_format
 from step_2_test_cases_creation.case_schema import QATestCaseList
 from step_2_test_cases_creation.code_tools import list_files, read_file_limited, search_files
 
@@ -77,7 +78,7 @@ def build_agent(llm, code_dir: Path | None, standards: str | None = None):
         llm,
         tools=tools,
         system_prompt=SystemMessage(system_prompt),
-        response_format=ToolStrategy(QATestCaseList),
+        response_format=make_response_format(llm, QATestCaseList),
     )
 
 

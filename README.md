@@ -4,6 +4,36 @@
 
     uv sync
 
+## LLM provider
+
+`LLM_PROVIDER` in `.env` selects the provider: `ollama` or `anthropic`. The models and settings of
+each provider are in its own file. All `.env*` files are ignored by git, so create them yourself.
+
+`.env` - the switch and shared settings (LangSmith, Tavily):
+
+    LLM_PROVIDER=ollama
+
+`.env-ollama`:
+
+    CREATOR_MODEL=qwen3.5:9b
+    FIXER_MODEL=qwen3.5:9b
+    REVIEWER_MODEL=gemma4:12b
+
+`.env-anthropic`:
+
+    ANTHROPIC_API_KEY=<your key>
+    CREATOR_MODEL=claude-opus-5-6
+    FIXER_MODEL=claude-opus-5-6
+    REVIEWER_MODEL=claude-opus-5-6
+    # low | medium | high | xhigh | max
+    ANTHROPIC_EFFORT=medium
+
+Variables set in the shell win over `.env-<provider>`, which wins over `.env`. To switch for one
+PowerShell session: `$env:LLM_PROVIDER="anthropic"; uv run step-2`.
+
+To add a provider, add a `_make_<provider>()` function to `PROVIDERS` in `src/qa_common/llm.py`
+and create its `.env-<provider>` file.
+
 ## Generate test cases
 
     uv run step-2
@@ -46,6 +76,7 @@ format, an array of objects:
 
 ## Project layout
 
+    src/qa_common/llm.py                LLM provider selection: load_env(), make_llm(), make_response_format()
     src/step_2_test_cases_creation/
         step_2_main.py                  entry point: creator, then fixer/reviewer loop (max 3 iterations), saves output
         agent_testcases_creator.py   test-case agent: prompts, tools, run_agent()

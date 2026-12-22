@@ -7,10 +7,11 @@ import json
 from pathlib import Path
 
 from langchain.agents import create_agent
-from langchain.agents.structured_output import StructuredOutputError, ToolStrategy
+from langchain.agents.structured_output import StructuredOutputError
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.errors import GraphRecursionError
 
+from qa_common.llm import make_response_format
 from step_2_test_cases_creation.docs_tools import build_docs_tools
 from step_2_test_cases_creation.fix_schema import FixedTestCases
 from step_2_test_cases_creation.review_schema import TestCaseReview
@@ -44,7 +45,7 @@ def build_fixer_agent(llm, docs_dir: Path):
         llm,
         tools=build_docs_tools(docs_dir),
         system_prompt=SystemMessage(FIXER_SYSTEM_PROMPT),
-        response_format=ToolStrategy(FixedTestCases),
+        response_format=make_response_format(llm, FixedTestCases),
     )
 
 

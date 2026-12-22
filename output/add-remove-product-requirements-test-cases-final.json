@@ -1,0 +1,474 @@
+[
+  {
+    "test_type": "E2E",
+    "description": "Add a new product with valid name and positive price via UI",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Enter 'Laptop' in the Name field",
+      "3. Enter 999.99 in the Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is added successfully",
+      "2. New product appears in the list immediately",
+      "3. Form fields are cleared after successful add",
+      "4. No error message is displayed"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Remove a selected product via UI",
+    "steps": [
+      "1. Navigate to products page with at least one product in the list",
+      "2. Click on a product item to select it",
+      "3. Verify 'Remove product' button is enabled",
+      "4. Click 'Remove product' button"
+    ],
+    "expected_results": [
+      "1. Selected product is removed from the list",
+      "2. List refreshes without full page reload",
+      "3. No error message is displayed"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product and verify it appears in the list immediately",
+    "steps": [
+      "1. Navigate to products page with empty list",
+      "2. Add a new product with name 'Phone' and price 599.00",
+      "3. Wait for the add operation to complete"
+    ],
+    "expected_results": [
+      "1. Product appears in the list immediately after add",
+      "2. Product shows correct name and price",
+      "3. List is refreshed without page reload"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Remove product and verify it no longer appears in the list",
+    "steps": [
+      "1. Navigate to products page with at least one product",
+      "2. Select a product by clicking on it",
+      "3. Click 'Remove product' button",
+      "4. Wait for the remove operation to complete"
+    ],
+    "expected_results": [
+      "1. Removed product no longer appears in the list",
+      "2. List is refreshed without page reload",
+      "3. No error message is displayed"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product with empty name field should show validation error",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Leave Name field empty",
+      "3. Enter 99.99 in Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is NOT added to the list",
+      "2. Error message is displayed indicating invalid input",
+      "3. Form fields remain unchanged"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product with non-positive price should show validation error",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Enter 'Laptop' in the Name field",
+      "3. Enter -50.00 in the Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is NOT added to the list",
+      "2. Error message is displayed indicating invalid input",
+      "3. Form fields remain unchanged"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Remove product when no product is selected - button should be disabled",
+    "steps": [
+      "1. Navigate to products page with empty list",
+      "2. Observe the 'Remove product' button state"
+    ],
+    "expected_results": [
+      "1. 'Remove product' button is disabled",
+      "2. Clicking the button has no effect"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Remove product when no product is selected - button should be enabled after selection",
+    "steps": [
+      "1. Navigate to products page with at least one product",
+      "2. Click on a product item to select it",
+      "3. Observe the 'Remove product' button state"
+    ],
+    "expected_results": [
+      "1. 'Remove product' button is enabled after selection"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Add product via API with valid data returns 201 Created",
+    "steps": [
+      "1. Call POST /api/products with body {\"name\": \"Test Product\", \"price\": 99.99}",
+      "2. Verify response status code is 201",
+      "3. Verify response body contains id, name, and price"
+    ],
+    "expected_results": [
+      "1. Response status is 201 Created",
+      "2. Response body contains 'id' as a string UUID",
+      "3. Response body contains 'name' matching the request",
+      "4. Response body contains 'price' matching the request"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Add product via API with empty name returns 400 Bad Request",
+    "steps": [
+      "1. Call POST /api/products with body {\"name\": \"\", \"price\": 99.99}",
+      "2. Verify response status code is 400"
+    ],
+    "expected_results": [
+      "1. Response status is 400 Bad Request",
+      "2. Response body contains error message about invalid product"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Add product via API with null name returns 400 Bad Request",
+    "steps": [
+      "1. Call POST /api/products with body {\"name\": null, \"price\": 99.99}",
+      "2. Verify response status code is 400"
+    ],
+    "expected_results": [
+      "1. Response status is 400 Bad Request",
+      "2. Response body contains error message about invalid product"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Add product via API with zero price returns 400 Bad Request",
+    "steps": [
+      "1. Call POST /api/products with body {\"name\": \"Test\", \"price\": 0}",
+      "2. Verify response status code is 400"
+    ],
+    "expected_results": [
+      "1. Response status is 400 Bad Request",
+      "2. Response body contains error message about invalid product"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Add product via API with negative price returns 400 Bad Request",
+    "steps": [
+      "1. Call POST /api/products with body {\"name\": \"Test\", \"price\": -50}",
+      "2. Verify response status code is 400"
+    ],
+    "expected_results": [
+      "1. Response status is 400 Bad Request",
+      "2. Response body contains error message about invalid product"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Remove product via API with existing id returns 204 No Content",
+    "steps": [
+      "1. First add a product via POST /api/products to get its id",
+      "2. Call DELETE /api/products/{id} with the valid product id",
+      "3. Verify response status code is 204"
+    ],
+    "expected_results": [
+      "1. Response status is 204 No Content",
+      "2. Product is removed from the store"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Remove product via API with non-existing id returns 404 Not Found",
+    "steps": [
+      "1. Call DELETE /api/products/{id} with a non-existent UUID",
+      "2. Verify response status code is 404"
+    ],
+    "expected_results": [
+      "1. Response status is 404 Not Found",
+      "2. Response body contains error message about product not found"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Repeated delete on same id returns 404 after first successful delete",
+    "steps": [
+      "1. Add a product via POST /api/products",
+      "2. Delete the product via DELETE /api/products/{id}",
+      "3. Call DELETE /api/products/{id} again with the same id"
+    ],
+    "expected_results": [
+      "1. First delete returns 204 No Content",
+      "2. Second delete returns 404 Not Found"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Add product then verify it appears in list endpoint immediately",
+    "steps": [
+      "1. Call POST /api/products with valid data to add a product",
+      "2. Immediately call GET /api/products to fetch the list",
+      "3. Verify the newly added product is in the list"
+    ],
+    "expected_results": [
+      "1. Product appears in the list immediately after add",
+      "2. List contains the new product with correct id, name, and price"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Remove product then verify it no longer appears in list endpoint",
+    "steps": [
+      "1. Add a product via POST /api/products",
+      "2. Delete the product via DELETE /api/products/{id}",
+      "3. Call GET /api/products to fetch the list"
+    ],
+    "expected_results": [
+      "1. Removed product no longer appears in the list",
+      "2. List does not contain the deleted product"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles API error when adding product fails",
+    "steps": [
+      "1. Mock backend to return 500 Internal Server Error on POST /api/products",
+      "2. Enter valid name and price in form",
+      "3. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Error message is displayed indicating add operation failed",
+      "2. Form fields remain unchanged",
+      "3. Product is NOT added to the list"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles API error when removing product fails",
+    "steps": [
+      "1. Mock backend to return 500 Internal Server Error on DELETE /api/products/{id}",
+      "2. Select a product by clicking on it",
+      "3. Click 'Remove product' button"
+    ],
+    "expected_results": [
+      "1. Error message is displayed indicating remove operation failed",
+      "2. Product remains in the list",
+      "3. UI does not crash"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles slow backend response when adding product",
+    "steps": [
+      "1. Mock backend to respond with 200 after 5 seconds delay on POST /api/products",
+      "2. Enter valid name and price in form",
+      "3. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is added successfully after delay",
+      "2. List refreshes after successful add",
+      "3. No timeout error is shown"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles slow backend response when removing product",
+    "steps": [
+      "1. Mock backend to respond with 204 after 5 seconds delay on DELETE /api/products/{id}",
+      "2. Select a product by clicking on it",
+      "3. Click 'Remove product' button"
+    ],
+    "expected_results": [
+      "1. Product is removed successfully after delay",
+      "2. List refreshes after successful remove",
+      "3. No timeout error is shown"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles empty product list from backend",
+    "steps": [
+      "1. Mock backend to return empty array [] on GET /api/products",
+      "2. Navigate to products page"
+    ],
+    "expected_results": [
+      "1. Product list shows as empty",
+      "2. No error message is displayed",
+      "3. 'Remove product' button is disabled"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles malformed JSON response from backend",
+    "steps": [
+      "1. Mock backend to return malformed JSON on GET /api/products",
+      "2. Navigate to products page"
+    ],
+    "expected_results": [
+      "1. Error message is displayed indicating load failure",
+      "2. UI does not crash",
+      "3. Previous products (if any) are preserved"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles unexpected product data structure from backend",
+    "steps": [
+      "1. Mock backend to return array with objects missing 'id' field on GET /api/products",
+      "2. Navigate to products page"
+    ],
+    "expected_results": [
+      "1. UI displays the products (if rendering allows) or shows error message if data validation fails",
+      "2. UI does not crash"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles very long product list from backend",
+    "steps": [
+      "1. Mock backend to return 1000 products on GET /api/products",
+      "2. Navigate to products page"
+    ],
+    "expected_results": [
+      "1. All products are displayed in the list",
+      "2. UI does not crash or timeout",
+      "3. List is scrollable"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles backend returning product with invalid price type",
+    "steps": [
+      "1. Mock backend to return product with price as string '99.99' instead of number on GET /api/products",
+      "2. Navigate to products page"
+    ],
+    "expected_results": [
+      "1. UI handles the malformed data gracefully or shows error message if validation fails",
+      "2. UI does not crash"
+    ]
+  },
+  {
+    "test_type": "INTEGRATION",
+    "description": "UI handles backend returning product with invalid name type",
+    "steps": [
+      "1. Mock backend to return product with name as number 123 instead of string on GET /api/products",
+      "2. Navigate to products page"
+    ],
+    "expected_results": [
+      "1. UI handles the malformed data gracefully or shows error message if validation fails",
+      "2. UI does not crash"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product with whitespace-only name should be trimmed and accepted",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Enter '   ' (spaces only) in the Name field",
+      "3. Enter 99.99 in the Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is added with trimmed name",
+      "2. Product appears in the list",
+      "3. Form fields are cleared after successful add"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Remove product and verify selectedId is reset to null",
+    "steps": [
+      "1. Navigate to products page with at least one product",
+      "2. Click on a product item to select it (selectedId should be set)",
+      "3. Click 'Remove product' button"
+    ],
+    "expected_results": [
+      "1. Product is removed from the list",
+      "2. selectedId is reset to null after removal",
+      "3. 'Remove product' button becomes disabled"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product with special characters in name",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Enter 'Laptop & Mouse - Special!' in the Name field",
+      "3. Enter 99.99 in the Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is added successfully with special characters preserved",
+      "2. Product appears in the list with correct name",
+      "3. No error message is displayed"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product with very long name",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Enter a 500 character string in the Name field",
+      "3. Enter 99.99 in the Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is added successfully with long name",
+      "2. Product appears in the list",
+      "3. No error message is displayed"
+    ]
+  },
+  {
+    "test_type": "E2E",
+    "description": "Add product with very high price value",
+    "steps": [
+      "1. Navigate to products page",
+      "2. Enter 'Laptop' in the Name field",
+      "3. Enter 999999999.99 in the Price field",
+      "4. Click 'Add product' button"
+    ],
+    "expected_results": [
+      "1. Product is added successfully with high price",
+      "2. Product appears in the list with correct price",
+      "3. No error message is displayed"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Verify GET /api/products returns all products including newly added ones",
+    "steps": [
+      "1. Call GET /api/products to get initial list",
+      "2. Add a new product via POST /api/products",
+      "3. Call GET /api/products again"
+    ],
+    "expected_results": [
+      "1. Initial list contains existing products",
+      "2. Second call includes the newly added product",
+      "3. List is consistent and complete"
+    ]
+  },
+  {
+    "test_type": "API",
+    "description": "Verify DELETE /api/products/{id} returns 404 for non-existent UUID format",
+    "steps": [
+      "1. Call DELETE /api/products/{id} with invalid UUID format like 'not-a-uuid'",
+      "2. Verify response status code is 404"
+    ],
+    "expected_results": [
+      "1. Response status is 404 Not Found",
+      "2. Product does not exist and cannot be deleted"
+    ]
+  }
+]

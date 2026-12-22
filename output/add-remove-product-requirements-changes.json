@@ -1,0 +1,13 @@
+[
+  {
+    "round": 1,
+    "changes": [
+      "TC 5: Changed expected result from specific error message to generic 'error message is displayed' - story doesn't specify exact error format",
+      "TC 6: Changed expected result from specific error message to generic 'error message is displayed' - story doesn't specify exact error format",
+      "TC 29: Clarified expected result to say 'trimmed name' instead of ambiguous '' or '   ' depending on trim logic",
+      "TC 30: Removed check for internal state 'selectedId' as it's an implementation detail not in the story",
+      "TC 17 and TC 34 are duplicates - kept TC 17 (Add product then verify list) and removed TC 34 which is redundant",
+      "TC 35: Kept but note it tests invalid UUID format which may be implementation detail - keeping for completeness"
+    ]
+  }
+]

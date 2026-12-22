@@ -1,13 +1,10 @@
 """Step 2 entry point: creator, then fixer and reviewer in a loop until approved."""
 
 import json
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-from langchain_ollama import ChatOllama
-
+from qa_common.llm import LLMConfigError, load_env, make_llm, require_env
 from step_2_test_cases_creation.agent_testcases_creator import build_agent, run_agent
 from step_2_test_cases_creation.agent_testcases_fixer import build_fixer_agent, run_fixer_agent
 from step_2_test_cases_creation.agent_testcases_reviewer import (
@@ -26,11 +23,8 @@ OUTPUT_DIR = PROJECT_ROOT / "output"
 
 MAX_ATTEMPTS = 3
 MAX_ITERATIONS = 3  # fixer -> reviewer iterations
+MODEL_VARIABLES = ("CREATOR_MODEL", "FIXER_MODEL", "REVIEWER_MODEL")
 MIN_KEPT_RATIO = 0.7  # a fix that drops more test cases than this allows is rejected
-
-
-def make_llm(model: str) -> ChatOllama:
-    return ChatOllama(model=model, temperature=0, num_predict=-1, num_ctx=32768, reasoning=True)
 
 
 def generate_test_cases(llm, story: str, standards: str) -> list[dict]:
@@ -132,22 +126,29 @@ def run_fix_review_loop(
     return cases_file, review, changes
 
 
+def make_llms() -> tuple:
+    """The creator, fixer and reviewer models; exits the program if they are not configured."""
+    try:
+        provider = load_env()
+        models = [require_env(name) for name in MODEL_VARIABLES]
+        llms = tuple(make_llm(model) for model in models)
+    except LLMConfigError as exc:
+        sys.exit(f"LLM configuration error: {exc}")
+    print("Provider: {}; creator: {}, fixer: {}, reviewer: {}".format(provider, *models))
+    return llms
+
+
 def main() -> None:
-    load_dotenv()
+    creator_llm, fixer_llm, reviewer_llm = make_llms()
     story = STORY_FILE.read_text(encoding="utf-8")
     standards = STANDARDS_FILE.read_text(encoding="utf-8")
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    test_cases = generate_test_cases(make_llm(os.environ["OLLAMA_MODEL"]), story, standards)
+    test_cases = generate_test_cases(creator_llm, story, standards)
     created_file = save_test_cases("test-cases", test_cases)
     print(f"\nCreator: saved {len(test_cases)} test cases to {created_file}")
 
-    latest_file, review, changes = run_fix_review_loop(
-        make_llm(os.environ["FIXER_MODEL"]),
-        make_llm(os.environ["REVIEWER_MODEL"]),
-        story,
-        created_file,
-    )
+    latest_file, review, changes = run_fix_review_loop(fixer_llm, reviewer_llm, story, created_file)
 
     test_cases = load_test_cases(latest_file)
     final = save_test_cases("test-cases-final", test_cases)
