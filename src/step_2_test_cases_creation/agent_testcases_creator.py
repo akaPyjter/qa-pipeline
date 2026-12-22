@@ -27,9 +27,7 @@ STANDARDS_PROMPT = (
     " Your test cases must follow the team's test standards given below. Set test_type of every "
     "test case to 'E2E' (full flow through UI and real backend), 'API' (backend integration "
     "against the real API) or 'INTEGRATION' (UI against a mocked backend). "
-    "Roughly 80% of the test cases should be E2E tests of the key business scenarios and about "
-    "20% API/INTEGRATION tests of edge cases, errors and permissions. Every important test case "
-    "must be covered by at least one E2E test."
+    "Follow the split between the test types and the coverage rules from the standards."
 )
 
 IMPLEMENTATION_CODE_PROMPT = (

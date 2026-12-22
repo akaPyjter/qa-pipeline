@@ -32,7 +32,7 @@ def require_env(name: str) -> str:
 
 
 def _make_ollama(model: str) -> ChatOllama:
-    return ChatOllama(model=model, temperature=0, num_predict=-1, num_ctx=32768, reasoning=True)
+    return ChatOllama(model=model, temperature=0.5, num_predict=-1, num_ctx=32768, reasoning=False)
 
 
 def _make_anthropic(model: str) -> ChatAnthropic:

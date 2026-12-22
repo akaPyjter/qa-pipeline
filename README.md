@@ -7,7 +7,12 @@
 ## LLM provider
 
 `LLM_PROVIDER` in `.env` selects the provider: `ollama` or `anthropic`. The models and settings of
-each provider are in its own file. All `.env*` files are ignored by git, so create them yourself.
+each provider are in its own file. These files are ignored by git; create them from the examples
+(you only need the file of the provider you use) and fill in the keys:
+
+    cp .env.example .env
+    cp .env-ollama.example .env-ollama
+    cp .env-anthropic.example .env-anthropic
 
 `.env` - the switch and shared settings (LangSmith, Tavily):
 
@@ -32,7 +37,7 @@ Variables set in the shell win over `.env-<provider>`, which wins over `.env`. T
 PowerShell session: `$env:LLM_PROVIDER="anthropic"; uv run step-2`.
 
 To add a provider, add a `_make_<provider>()` function to `PROVIDERS` in `src/qa_common/llm.py`
-and create its `.env-<provider>` file.
+and create its `.env-<provider>` and `.env-<provider>.example` files.
 
 ## Generate test cases
 
@@ -46,7 +51,7 @@ The script takes no arguments. The inputs are constants at the top of
 `src/step_2_test_cases_creation/step_2_main.py` (default: `tune-data/step2`):
 
 - `STORY_FILE` - the story / requirements, passed to the agent in the prompt,
-- `STANDARDS_FILE` - the team's test standards (80% E2E / 20% API + integration),
+- `STANDARDS_FILE` - the team's test standards (test types, split, required coverage),
 - `CODE_DIR` - application code the agent may explore (read-only, limited to that directory).
 
 Flow:
