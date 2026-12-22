@@ -1,33 +1,20 @@
-import json
-import os
-import sys
+"""Step 2a: the agent that writes test cases from a story (prompts, tools, one agent run).
+
+No I/O or model construction at import time; the orchestration lives in step_2_main.py.
+"""
+
 from pathlib import Path
 
-from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.agents.structured_output import StructuredOutputError, ToolStrategy
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.tools import tool
-from langchain_ollama import ChatOllama, OllamaEmbeddings
 from langgraph.errors import GraphRecursionError
 
 from step_2_test_cases_creation.case_schema import QATestCaseList
 from step_2_test_cases_creation.code_tools import list_files, read_file_limited, search_files
 
-load_dotenv()
-embeddings = OllamaEmbeddings(model=os.environ["EMBEDDING_MODEL"])
-llm = ChatOllama(
-    model=os.environ["OLLAMA_MODEL"], temperature=0, num_predict=-1, num_ctx=32768, reasoning=True
-)
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-INPUT_DIR = PROJECT_ROOT / "tune-data" / "step2"
-STORY_FILE = INPUT_DIR / "add-remove-product-requirements.md"
-STANDARDS_FILE = INPUT_DIR / "test-standards.md"
-CODE_DIR = INPUT_DIR / "code_change"
-
-OUTPUT_DIR = PROJECT_ROOT / "output"
 RECURSION_LIMIT = 100
-MAX_ATTEMPTS = 3
 
 SYSTEM_PROMPT = (
     "You are a Senior QA engineer. You are given a user story / requirements. "
@@ -78,7 +65,7 @@ def build_code_tools(code_dir: Path) -> list:
     return [list_code_files, read_code_file, search_code]
 
 
-def build_agent(code_dir: Path | None, standards: str | None = None):
+def build_agent(llm, code_dir: Path | None, standards: str | None = None):
     tools = []
     system_prompt = SYSTEM_PROMPT
     if code_dir is not None:
@@ -89,24 +76,23 @@ def build_agent(code_dir: Path | None, standards: str | None = None):
     return create_agent(
         llm,
         tools=tools,
-        system_prompt=system_prompt,
+        system_prompt=SystemMessage(system_prompt),
         response_format=ToolStrategy(QATestCaseList),
     )
 
 
-def run_agent(agent, story: str):
+def run_agent(agent, story_name: str, story: str):
     """One agent run; returns the structured response or None if the run failed."""
     try:
         result = agent.invoke(
             {
                 "messages": [
-                    {
-                        "role": "user",
-                        "content": (
+                    HumanMessage(
+                        content=(
                             f"Create test cases for the following story "
-                            f"(from file {STORY_FILE.name}):\n\n{story}"
-                        ),
-                    }
+                            f"(from file {story_name}):\n\n{story}"
+                        )
+                    )
                 ]
             },
             config={"recursion_limit": RECURSION_LIMIT},
@@ -115,31 +101,3 @@ def run_agent(agent, story: str):
         print(f"Agent run failed: {type(exc).__name__}: {exc}")
         return None
     return result.get("structured_response")
-
-
-def main() -> None:
-    for test in range(1, 30):
-        story = STORY_FILE.read_text(encoding="utf-8")
-        standards = STANDARDS_FILE.read_text(encoding="utf-8")
-        agent = build_agent(CODE_DIR, standards)
-
-        structured = None
-        for attempt in range(1, MAX_ATTEMPTS + 1):
-            structured = run_agent(agent, story)
-            if structured is not None:
-                break
-            print("The agent did not return a structured list of test cases.")
-            print(f"Attempt {attempt + 1}/{MAX_ATTEMPTS}...")
-        if structured is None:
-            sys.exit(f"Giving up after {MAX_ATTEMPTS} attempts.")
-
-        test_cases = [case.model_dump() for case in structured.test_cases]
-        OUTPUT_DIR.mkdir(exist_ok=True)
-        target = OUTPUT_DIR / f"{STORY_FILE.stem}-test-cases-{test}.json"
-        text = json.dumps(test_cases, indent=2, ensure_ascii=False)
-        target.write_text(text, encoding="utf-8")
-        print(f"\nSaved {len(test_cases)} test cases to {target}")
-
-
-if __name__ == "__main__":
-    main()
